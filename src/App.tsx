@@ -35,6 +35,7 @@ const navItems = [
 
 function App() {
   const [tab, setTab] = useState<Tab>("Home");
+  const [selectedMood, setSelectedMood] = useState("general");
   const [search, setSearch] = useState("");
   const [searchResults, setSearchResults] = useState<Place[]>([]);
   const [searchLoading, setSearchLoading] = useState(false);
@@ -47,7 +48,7 @@ function App() {
   // Nearby discovery and independent text search are separate datasets.
   // Only show meaningful exploration destinations on the main map.
   const filteredPlaces = places.filter((place) =>
-    ['viewpoint', 'heritage', 'nature', 'culture', 'attraction'].includes(
+    ["viewpoint", "heritage", "nature", "culture", "attraction"].includes(
       place.category,
     ),
   );
@@ -55,7 +56,6 @@ function App() {
     selectedCategory === "all"
       ? filteredPlaces
       : filteredPlaces.filter((place) => place.category === selectedCategory);
-
 
   const handleSearch = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -223,7 +223,19 @@ function App() {
                     return (
                       <button
                         key={item.title}
-                        onClick={() => setTab("Adventure")}
+                        onClick={() => {
+                          const moods: Record<string, string> = {
+                            "Hidden gems": "hidden_gems",
+                            "Food & cafés": "food_cafes",
+                            "Mountain views": "mountain_views",
+                            "Culture & streets": "culture_streets",
+                          };
+                          setSelectedMood(moods[item.title] || "general");
+                          setSelectedCategory("all");
+                          setSearch("");
+                          setSearchResults([]);
+                          setTab("Explore");
+                        }}
                         className={`group relative overflow-hidden rounded-2xl border border-white/[.07] bg-gradient-to-br ${item.tone} p-4 text-left transition duration-300 hover:-translate-y-1 hover:border-[#c6e5a9]/30`}
                       >
                         <Icon size={23} className="mb-6 text-[#c6e5a9]" />
@@ -323,7 +335,10 @@ function App() {
               </section>
 
               <button
-                onClick={() => setTab("Adventure")}
+                onClick={() => {
+                  setSelectedMood("general");
+                  setTab("Explore");
+                }}
                 className="flex w-full items-center justify-between rounded-2xl border border-[#c6e5a9]/15 bg-[#c6e5a9]/[.07] p-5 text-left transition hover:bg-[#c6e5a9]/[.11]"
               >
                 <div>
@@ -515,7 +530,7 @@ function App() {
                 }
               />
 
-              <AIExplorePanel />
+              <AIExplorePanel mood={selectedMood} />
 
               {!hasSearched && (
                 <div className="mt-5 space-y-4">

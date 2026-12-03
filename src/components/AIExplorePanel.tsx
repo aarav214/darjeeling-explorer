@@ -182,7 +182,7 @@ function DataSection({
   );
 }
 
-export default function AIExplorePanel() {
+export default function AIExplorePanel({ mood = "general" }: { mood?: string }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<ExploreResponse | null>(null);
@@ -199,7 +199,13 @@ export default function AIExplorePanel() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           area: "Darjeeling",
-          interests: ["nature", "wildlife", "markets", "food", "history"],
+          interests: ({
+            hidden_gems: ["hidden gems", "nature", "lesser-known experiences"],
+            food_cafes: ["local food", "regional dishes", "cafes", "tea experiences"],
+            mountain_views: ["mountain viewpoints", "scenic views", "sunrise experiences"],
+            culture_streets: ["heritage", "local culture", "traditional streets"],
+            general: ["nature", "wildlife", "food", "culture"],
+          } as Record<string, string[]>)[mood] || ["nature", "culture"],
           include_quest: true,
           radius_km: 8,
         }),
@@ -235,7 +241,7 @@ export default function AIExplorePanel() {
       <h2 className="mt-2 text-2xl font-semibold">Discover beyond the map.</h2>
 
       <p className="mt-2 text-sm leading-relaxed text-[#91a096]">
-        Discover local experiences, wildlife, regional food and stories through
+        Discover recommendations based on your selected mood through
         your AI exploration companion.
       </p>
 

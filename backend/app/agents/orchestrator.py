@@ -39,7 +39,12 @@ class Orchestrator:
 
     async def _enhance_with_ai(self, context: dict, budget: ExecutionBudget) -> dict | None:
         prompt = (
-            "You are the content synthesis layer for a neutral Darjeeling exploration assistant. "
+            "You are the content synthesis layer for a Darjeeling exploration assistant. "
+            "Prioritize the user's selected interest and make its response the most detailed and useful. "
+            "For food_cafes, focus on actual regional dishes, food experiences, tea and cafe culture; "
+            "do not return unrelated heritage landmarks. For hidden_gems, prioritize lesser-known nature "
+            "experiences. For mountain_views, prioritize viewpoints and scenic mountain experiences. "
+            "For culture_streets, prioritize heritage, traditions and cultural walks. "
             "Return JSON with keys culture, food, navigation, safety, quest. Each value must be an object. "
             "Food must contain regional food names, descriptions, ingredients and cultural context ONLY. "
             "Never include restaurants, hotels, vendors, shops, business names, rankings or promotional content. "
@@ -53,6 +58,7 @@ class Orchestrator:
         user_content = {
             "area": context.get("area", "Darjeeling"),
             "interests": context.get("interests", []),
+            "selected_mood": context.get("interests", ["general"])[0],
             "discovery": context.get("discovery", {}),
             "include_quest": context.get("include_quest", False),
         }
