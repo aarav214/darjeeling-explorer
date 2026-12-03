@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  color: #edf3ee;
+  background: #101714;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: #101714;
+}
+
+button { cursor: pointer; }
+button:focus-visible { outline: 2px solid #b9df9b; outline-offset: 3px; }
+
+::selection { background: #b9df9b; color: #101714; }
+
+.app-shell {
+  width: 100%;
+  max-width: 520px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: #101714;
+  position: relative;
+  padding-bottom: 100px;
+}
+
+.hero {
+  background:
+    linear-gradient(180deg, rgba(8,15,12,.12) 0%, rgba(8,15,12,.35) 40%, #101714 100%),
+    url("https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=1200&q=85") center/cover;
+}
+
+.glass {
+  background: rgba(255,255,255,.07);
+  border: 1px solid rgba(255,255,255,.10);
+  backdrop-filter: blur(16px);
+}
+
+.hide-scrollbar { scrollbar-width: none; }
+.hide-scrollbar::-webkit-scrollbar { display: none; }

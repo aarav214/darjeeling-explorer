@@ -1,0 +1,234 @@
+import { useState } from 'react'
+import {
+  Mountain,
+  Trees,
+  Landmark,
+  Utensils,
+  Footprints,
+  ChevronRight,
+  ArrowLeft,
+  MapPin,
+  Sparkles,
+} from 'lucide-react'
+import type { Place, PlaceCategory } from '../types/place'
+
+interface Props {
+  places: Place[]
+  onSelect: (place: Place) => void
+}
+
+const experiences: {
+  id: string
+  title: string
+  subtitle: string
+  description: string
+  icon: typeof Mountain
+  categories: PlaceCategory[]
+}[] = [
+  {
+    id: 'viewpoints',
+    title: 'Scenic Discoveries',
+    subtitle: 'Views, peaks and quiet corners',
+    description: 'Find viewpoints and interesting attractions around the hills.',
+    icon: Mountain,
+    categories: ['viewpoint', 'attraction'],
+  },
+  {
+    id: 'nature',
+    title: 'Nature & Trails',
+    subtitle: 'Green escapes and outdoor walks',
+    description: 'Explore gardens, parks and natural places.',
+    icon: Trees,
+    categories: ['nature'],
+  },
+  {
+    id: 'heritage',
+    title: 'Heritage Walks',
+    subtitle: 'History, culture and stories',
+    description: 'Discover places connected with Darjeeling’s heritage.',
+    icon: Landmark,
+    categories: ['heritage', 'culture'],
+  },
+  {
+    id: 'food',
+    title: 'Food & Local Life',
+    subtitle: 'Taste and explore local culture',
+    description: 'Find food spots, cafes and local shopping places.',
+    icon: Utensils,
+    categories: ['food', 'shopping'],
+  },
+]
+
+export default function AdventureMenu({ places, onSelect }: Props) {
+  const [active, setActive] = useState<string | null>(null)
+
+  if (active === 'treasure') {
+    return <TreasureHunt onBack={() => setActive(null)} />
+  }
+
+  const experience = experiences.find(item => item.id === active)
+  const suggestions = experience
+    ? places.filter(place => experience.categories.includes(place.category))
+    : []
+
+  return (
+    <section className="pb-6">
+      <p className="text-[10px] tracking-[.2em] text-[#91a096]">
+        FOLLOW YOUR CURIOSITY
+      </p>
+      <h1 className="mt-1 text-3xl font-semibold">More adventures.</h1>
+      <p className="mt-2 text-sm leading-relaxed text-[#91a096]">
+        No itinerary needed. Choose a direction and discover what the hills have to offer.
+      </p>
+
+      {!active && (
+        <>
+          <div className="mt-6 grid grid-cols-2 gap-3">
+            {experiences.map(item => {
+              const Icon = item.icon
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => setActive(item.id)}
+                  className="glass min-h-40 rounded-2xl p-4 text-left transition hover:bg-white/10"
+                >
+                  <Icon size={25} className="mb-5 text-[#c6e5a9]" />
+                  <p className="font-semibold">{item.title}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-[#91a096]">
+                    {item.subtitle}
+                  </p>
+                  <p className="mt-4 flex items-center gap-1 text-xs text-[#c6e5a9]">
+                    Explore <ChevronRight size={14} />
+                  </p>
+                </button>
+              )
+            })}
+          </div>
+
+          <button
+            onClick={() => setActive('treasure')}
+            className="mt-4 flex w-full items-center gap-4 rounded-2xl border border-[#c6e5a9]/20 bg-[#c6e5a9]/10 p-4 text-left"
+          >
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#c6e5a9]/15">
+              <Sparkles className="text-[#c6e5a9]" size={24} />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold">Treasure Hunt</p>
+              <p className="mt-1 text-xs text-[#91a096]">
+                Solve clues, visit locations and earn points.
+              </p>
+            </div>
+            <ChevronRight size={18} className="text-[#c6e5a9]" />
+          </button>
+        </>
+      )}
+
+      {experience && (
+        <>
+          <button
+            onClick={() => setActive(null)}
+            className="mt-5 flex items-center gap-2 text-sm text-[#c6e5a9]"
+          >
+            <ArrowLeft size={16} /> All adventures
+          </button>
+
+          <div className="mt-5 rounded-2xl bg-[#1b2520] p-4">
+            <p className="font-semibold">{experience.title}</p>
+            <p className="mt-2 text-xs leading-relaxed text-[#91a096]">
+              {experience.description}
+            </p>
+          </div>
+
+          <div className="mt-5 space-y-3">
+            {suggestions.map(place => (
+              <button
+                key={place.id}
+                onClick={() => onSelect(place)}
+                className="flex w-full items-center gap-3 rounded-2xl border border-white/5 bg-[#1b2520] p-4 text-left"
+              >
+                <MapPin size={20} className="shrink-0 text-[#c6e5a9]" />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold">{place.name}</span>
+                  <span className="mt-1 block text-xs text-[#91a096]">
+                    {place.distanceKm} km from Darjeeling centre
+                  </span>
+                </span>
+                <ChevronRight size={16} className="text-[#91a096]" />
+              </button>
+            ))}
+            {suggestions.length === 0 && (
+              <p className="rounded-xl bg-[#1b2520] p-4 text-sm text-[#91a096]">
+                No matching places are available in the current local dataset yet. Try refreshing Explore.
+              </p>
+            )}
+          </div>
+        </>
+      )}
+    </section>
+  )
+}
+
+function TreasureHunt({ onBack }: { onBack: () => void }) {
+  const [answer, setAnswer] = useState('')
+  const [solved, setSolved] = useState(false)
+
+  return (
+    <section className="pb-6">
+      <button
+        onClick={onBack}
+        className="flex items-center gap-2 text-sm text-[#c6e5a9]"
+      >
+        <ArrowLeft size={16} /> More adventures
+      </button>
+
+      <p className="mt-6 text-[10px] tracking-[.2em] text-[#91a096]">
+        TREASURE HUNT · QUEST 01
+      </p>
+      <h1 className="mt-1 text-3xl font-semibold">The railway mystery.</h1>
+
+      <div className="mt-5 overflow-hidden rounded-2xl bg-[#1b2520]">
+        <img
+          src="https://images.unsplash.com/photo-1500534623283-312aade485b7?w=900&q=85"
+          alt="Mountain landscape"
+          className="h-48 w-full object-cover"
+        />
+        <div className="p-5">
+          <p className="text-sm leading-relaxed text-[#d3ddd4]">
+            I am a famous railway station in the hills, sitting high above sea level. My name begins with G. Who am I?
+          </p>
+          <p className="mt-4 text-xs text-[#c6e5a9]">
+            HINT: I am a stop on the Darjeeling Himalayan Railway.
+          </p>
+          <input
+            value={answer}
+            onChange={event => {
+              setAnswer(event.target.value)
+              setSolved(false)
+            }}
+            placeholder="Enter your answer..."
+            className="mt-4 w-full rounded-xl border border-white/10 bg-[#101714] px-4 py-3 text-sm outline-none focus:border-[#c6e5a9]"
+          />
+          <button
+            onClick={() => setSolved(answer.trim().toLowerCase() === 'ghum')}
+            className="mt-3 w-full rounded-xl bg-[#c6e5a9] py-3 text-sm font-semibold text-[#142017]"
+          >
+            Check answer
+          </button>
+          {solved && (
+            <p className="mt-3 text-center text-sm font-semibold text-[#c6e5a9]">
+              Correct! You earned 10 points.
+            </p>
+          )}
+          {answer.trim() && !solved && (
+            <p className="mt-2 text-center text-xs text-[#91a096]">
+              Keep trying — you're close!
+            </p>
+          )}
+        </div>
+      </div>
+      <p className="mt-3 text-xs text-[#91a096]">
+        This is a prototype challenge. Location verification and photo submission are not implemented yet.
+      </p>
+    </section>
+  )
+}

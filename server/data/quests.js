@@ -1,0 +1,92 @@
+export const quests = [
+  {
+    id: "batasia-loop",
+    destination: "Batasia Loop and War Memorial",
+    latitude: 27.0166796,
+    longitude: 88.2470971,
+    aliases: [
+      "batasia loop",
+      "batasia",
+      "batasia loop and war memorial",
+      "war memorial",
+    ],
+    category: "heritage",
+    difficulty: "easy",
+    points: 100,
+    clue: "I am a remarkable railway loop in the hills, where a train curves around a landscaped garden and a memorial honours brave soldiers. What am I?",
+    hints: [
+      "I am associated with the Darjeeling Himalayan Railway.",
+      "A toy train makes a distinctive loop around this place.",
+      "My name begins with Batasia.",
+    ],
+    story:
+      "Batasia Loop is a well-known railway landmark offering views of the surrounding hills.",
+    source: "OpenStreetMap",
+  },
+  {
+    id: "himalayan-mountaineering-institute",
+    destination: "Himalayan Mountaineering Institute",
+    latitude: 27.0583704,
+    longitude: 88.2539385,
+    aliases: [
+      "himalayan mountaineering institute",
+      "hmi",
+      "mountaineering institute",
+    ],
+    category: "culture",
+    difficulty: "medium",
+    points: 120,
+    clue: "I preserve the spirit of Himalayan exploration. Climbers come to learn, and the legacy of a historic Everest expedition lives on here. Who am I?",
+    hints: [
+      "I am associated with mountaineering education.",
+      "I am named after the Himalayan mountain range.",
+      "My commonly used abbreviation is HMI.",
+    ],
+    story:
+      "The Himalayan Mountaineering Institute is associated with mountaineering training and Himalayan climbing history.",
+    source: "OpenStreetMap",
+  },
+  {
+    id: "tenzing-rock",
+    destination: "Tenzing Rock",
+    latitude: 27.0579363,
+    longitude: 88.2565645,
+    aliases: ["tenzing rock", "tenzing norgay rock"],
+    category: "attraction",
+    difficulty: "easy",
+    points: 100,
+    clue: "A natural rock bears the name of a legendary Himalayan mountaineer. Adventurers test their climbing skills here. What is this place?",
+    hints: [
+      "My namesake was part of the first successful Everest ascent.",
+      "I am associated with rock climbing.",
+      "My name begins with Tenzing.",
+    ],
+    story:
+      "Tenzing Rock is a local climbing attraction named after mountaineer Tenzing Norgay.",
+    source: "OpenStreetMap",
+  },
+  {
+    id: "tibetan-refugee-centre",
+    destination: "Tibetan Refugee Self Help Center",
+    latitude: 27.0529678,
+    longitude: 88.2670252,
+    aliases: [
+      "tibetan refugee self help center",
+      "tibetan refugee centre",
+      "tibetan refugee center",
+      "refugee self help center",
+    ],
+    category: "culture",
+    difficulty: "medium",
+    points: 120,
+    clue: "I am a community institution where traditional handicrafts and cultural heritage tell a story of resilience. Find me in the hills.",
+    hints: [
+      "I am associated with the Tibetan community.",
+      "Handicrafts are an important part of my identity.",
+      "My name includes the words Refugee Self Help Center.",
+    ],
+    story:
+      "The Tibetan Refugee Self Help Center is associated with Tibetan handicrafts and community work.",
+    source: "OpenStreetMap",
+  },
+];
