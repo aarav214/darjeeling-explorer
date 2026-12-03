@@ -47,10 +47,6 @@ class GeminiClient:
 
         # Reserve before sending; failed attempts still consume provider quota, but not
         # more than one workflow reservation is made for this single logical request.
-        estimate = min(max_output_tokens + 1800, 4000)
-        await budget.reserve_tokens(estimate)
-        await budget.consume_tool()
-
         url = f"{self.base_url}/models/{self.model}:generateContent"
         payload = {
             "systemInstruction": {"parts": [{"text": system_instruction}]},

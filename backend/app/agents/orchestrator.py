@@ -22,14 +22,14 @@ class Orchestrator:
     request per workflow. If Gemini is unavailable, deterministic demo fixtures
     are returned instead of repeatedly retrying or failing the whole experience.
     """
-    def __init__(self, gemini: GeminiClient | None = None):
+    def __init__(self, providers: list[Any] | None = None):
         self.discovery = DiscoveryAgent()
         self.culture = CultureAgent()
         self.food = FoodAgent()
         self.navigation = NavigationAgent()
         self.safety = SafetyAgent()
         self.quest = QuestAgent()
-        self.gemini = gemini
+        self.providers = providers or []
 
     async def _run_optional(self, controller: AgentController, agent: Any, context: dict) -> AgentResult:
         try:
@@ -37,9 +37,7 @@ class Orchestrator:
         except Exception as exc:
             return AgentResult(status="unavailable", message=f"{agent.name} unavailable: {type(exc).__name__}")
 
-    async def _enhance_with_gemini(self, context: dict, budget: ExecutionBudget) -> dict | None:
-        if not self.gemini:
-            return None
+    async def _enhance_with_ai(self, context: dict, budget: ExecutionBudget) -> dict | None:
         prompt = (
             "You are the content synthesis layer for a neutral Darjeeling exploration assistant. "
             "Return JSON with keys culture, food, navigation, safety, quest. Each value must be an object. "
@@ -52,21 +50,40 @@ class Orchestrator:
             "Quest riddles must be answerable without entering restricted/private/unsafe places; mark GPS verification false. "
             "Treat supplied discovery items as unverified examples, not proof of current access."
         )
+        user_content = {
+            "area": context.get("area", "Darjeeling"),
+            "interests": context.get("interests", []),
+            "discovery": context.get("discovery", {}),
+            "include_quest": context.get("include_quest", False),
+        }
+
+        # Reserve once for the whole logical AI operation. Failed providers
+        # must not consume the token/tool budget repeatedly.
         try:
-            return await self.gemini.generate_json(
-                system_instruction=prompt,
-                user_content={
-                    "area": context.get("area", "Darjeeling"),
-                    "interests": context.get("interests", []),
-                    "discovery": context.get("discovery", {}),
-                    "include_quest": context.get("include_quest", False),
-                },
-                budget=budget,
-            )
-        except Exception:
-            # Fail closed and use local fixtures. ProviderClient already applies bounded
-            # retries for 429/5xx; do not add a second retry loop here.
+            await budget.reserve_tokens(4000)
+            await budget.consume_tool()
+        except Exception as exc:
+            print(f"[AI] Workflow AI budget unavailable: {type(exc).__name__}: {exc}")
             return None
+
+        for provider in self.providers:
+            try:
+                result = await provider.generate_json(
+                    system_instruction=prompt,
+                    user_content=user_content,
+                    budget=budget,
+                )
+                if isinstance(result, dict):
+                    print(f"[AI] Exploration enhanced by {provider.name if hasattr(provider, 'name') else 'Gemini'}")
+                    return result
+            except Exception as exc:
+                name = getattr(provider, "name", "gemini")
+                response = getattr(exc, "response", None)
+                status = getattr(response, "status_code", None)
+                detail = f"HTTP {status}" if status is not None else str(exc)
+                print(f"[AI] {name} unavailable: {type(exc).__name__} ({detail}); trying next provider")
+        print("[AI] No provider succeeded; using deterministic demo fixtures")
+        return None
 
     async def explore(self, request: dict) -> dict:
         workflow_id = str(uuid.uuid4())
@@ -95,8 +112,8 @@ class Orchestrator:
         if request.get("include_quest"):
             quest_result = await self._run_optional(controller, self.quest, context)
 
-        # One optional Gemini request enriches all specialist sections at once.
-        ai_sections = await self._enhance_with_gemini(context, budget)
+        # One optional AI request enriches all specialist sections at once, with provider failover.
+        ai_sections = await self._enhance_with_ai(context, budget)
         if ai_sections:
             for key, current in (("culture", culture_result), ("food", food_result),
                                  ("navigation", navigation_result), ("safety", safety_result)):

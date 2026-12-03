@@ -48,12 +48,22 @@ function distanceBetween(
   return earthRadiusKm * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
 }
 
-function isAccommodation(tags: Record<string, string>): boolean {
-  return (
-    (tags.tourism !== undefined &&
-      ACCOMMODATION_TYPES.has(tags.tourism)) ||
+function isExcludedFromExplore(tags: Record<string, string>): boolean {
+  if (
+    (tags.tourism && ACCOMMODATION_TYPES.has(tags.tourism)) ||
     tags.amenity === 'hotel'
-  )
+  ) return true
+
+  if (
+    ['restaurant', 'cafe', 'fast_food', 'food_court', 'bar', 'pub']
+      .includes(tags.amenity || '')
+  ) return true
+
+  // Individual shops are not exploration destinations.
+  // Public marketplaces remain eligible.
+  if (tags.shop) return true
+
+  return false
 }
 
 function classify(tags: Record<string, string>): PlaceCategory {
@@ -98,10 +108,11 @@ function classify(tags: Record<string, string>): PlaceCategory {
     return 'food'
   }
 
-  if (
-    tags.shop ||
-    tags.amenity === 'marketplace'
-  ) {
+  if (tags.amenity === 'marketplace') {
+    return 'culture'
+  }
+
+  if (tags.shop) {
     return 'shopping'
   }
 
@@ -155,8 +166,8 @@ export function normalizePlaces(elements: OverpassElement[]): Place[] {
     if (latitude < -90 || latitude > 90) continue
     if (longitude < -180 || longitude > 180) continue
 
-    // Keep accommodation separate from the exploration feed.
-    if (isAccommodation(tags)) continue
+    // Keep commercial listings out of the exploration feed.
+    if (isExcludedFromExplore(tags)) continue
 
     const id = `${element.type}-${element.id}`
 
@@ -164,6 +175,11 @@ export function normalizePlaces(elements: OverpassElement[]): Place[] {
     seen.add(id)
 
     const category = classify(tags)
+
+    // Keep the main feed focused on meaningful exploration.
+    if (category === 'other' || category === 'food' || category === 'shopping') {
+      continue
+    }
 
     places.push({
       id,

@@ -41,10 +41,21 @@ function App() {
   const [searchError, setSearchError] = useState("");
   const [hasSearched, setHasSearched] = useState(false);
   const [selected, setSelected] = useState<Place | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const { places, loading, error, lastUpdated, refresh } = useNearbyPlaces();
 
   // Nearby discovery and independent text search are separate datasets.
-  const filteredPlaces = places;
+  // Only show meaningful exploration destinations on the main map.
+  const filteredPlaces = places.filter((place) =>
+    ['viewpoint', 'heritage', 'nature', 'culture', 'attraction'].includes(
+      place.category,
+    ),
+  );
+  const visiblePlaces =
+    selectedCategory === "all"
+      ? filteredPlaces
+      : filteredPlaces.filter((place) => place.category === selectedCategory);
+
 
   const handleSearch = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -248,9 +259,9 @@ function App() {
                   </button>
                 </div>
 
-                {places.length > 0 ? (
+                {filteredPlaces.length > 0 ? (
                   <div className="hide-scrollbar -mx-5 flex gap-3 overflow-x-auto px-5 pb-3">
-                    {places.slice(0, 5).map((place, index) => (
+                    {filteredPlaces.slice(0, 5).map((place, index) => (
                       <button
                         key={place.id}
                         onClick={() => setSelected(place)}
@@ -453,8 +464,49 @@ function App() {
                 </section>
               )}
 
+              <div className="mb-4">
+                <div className="mb-2 flex items-center justify-between">
+                  <p className="text-xs font-semibold text-[#c4cfc6]">
+                    EXPLORE BY INTEREST
+                  </p>
+                  <span className="text-[10px] text-[#91a096]">
+                    {visiblePlaces.length} places
+                  </span>
+                </div>
+                <div className="hide-scrollbar flex gap-2 overflow-x-auto pb-2">
+                  {[
+                    { id: "all", label: "All" },
+                    { id: "nature", label: "Nature" },
+                    { id: "viewpoint", label: "Viewpoints" },
+                    { id: "heritage", label: "Heritage" },
+                    { id: "culture", label: "Culture" },
+                    { id: "attraction", label: "Attractions" },
+                  ].map((category) => {
+                    const active = selectedCategory === category.id;
+                    return (
+                      <button
+                        key={category.id}
+                        onClick={() => {
+                          setSelectedCategory(category.id);
+                          setHasSearched(false);
+                          setSearchResults([]);
+                          setSearchError("");
+                        }}
+                        className={`shrink-0 rounded-full border px-4 py-2 text-xs font-medium transition ${
+                          active
+                            ? "border-[#c6e5a9] bg-[#c6e5a9] text-[#142017]"
+                            : "border-white/10 bg-white/5 text-[#c4cfc6] hover:border-[#c6e5a9]/50"
+                        }`}
+                      >
+                        {category.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <ExploreMap
-                places={hasSearched ? searchResults : places}
+                places={hasSearched ? searchResults : visiblePlaces}
                 onSelect={setSelected}
                 focusedPlace={
                   hasSearched && searchResults.length === 1
@@ -467,7 +519,7 @@ function App() {
 
               {!hasSearched && (
                 <div className="mt-5 space-y-4">
-                  {filteredPlaces.map((place) => (
+                  {visiblePlaces.map((place) => (
                     <button
                       key={place.id}
                       onClick={() => setSelected(place)}

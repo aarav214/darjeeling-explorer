@@ -2,11 +2,9 @@ import { useState } from "react";
 import {
   Sparkles,
   Compass,
-  MapPin,
   Lightbulb,
   CheckCircle2,
   RefreshCw,
-  ArrowLeft,
   ExternalLink,
   Trophy,
   Loader2,
@@ -19,14 +17,11 @@ interface Props {
 
 interface Quest {
   challengeId: string;
-  destinationName: string;
   category: string;
   difficulty: string;
   clue: string;
   hints: string[];
-  story: string;
-  verifiedFacts: string[];
-  safetyNotes: string[];
+  researchStatus?: string;
   sources: { title: string; url: string }[];
 }
 
@@ -233,25 +228,25 @@ export default function AdventureMenu({}: Props) {
               {result.correct ? (
                 <>
                   <h3 className="mt-4 text-xl font-semibold">
-                    {quest.destinationName}
+                    {result.destinationName}
                   </h3>
                   <p className="mt-3 text-sm leading-relaxed text-[#c3cec5]">
-                    {quest.story}
+                    {result.story}
                   </p>
                   <div className="mt-4 flex items-center gap-2 text-sm text-[#c6e5a9]">
                     <Trophy size={17} /> {result.earned} points earned
                   </div>
-                  {quest.verifiedFacts.map((fact, index) => (
+                  {(result.verifiedFacts ?? []).map((fact: string, index: number) => (
                     <p key={index} className="mt-3 text-xs text-[#b5c3b8]">
                       • {fact}
                     </p>
                   ))}
-                  {quest.safetyNotes.map((note, index) => (
+                  {(result.safetyNotes ?? []).map((note: string, index: number) => (
                     <p key={index} className="mt-3 text-xs text-amber-200">
                       Safety: {note}
                     </p>
                   ))}
-                  {quest.sources.map((source, index) => (
+                  {(result.sources ?? []).map((source: { title: string; url: string }, index: number) => (
                     <a
                       key={index}
                       href={source.url}

@@ -31,6 +31,40 @@ type ExploreResponse = {
   execution: Record<string, any>;
 };
 
+
+function renderExploreValue(value: any): any {
+  if (value === null || value === undefined) return null;
+
+  if (Array.isArray(value)) {
+    return (
+      <ul className="ml-4 list-disc space-y-2">
+        {value.map((item, index) => (
+          <li key={index}>{renderExploreValue(item)}</li>
+        ))}
+      </ul>
+    );
+  }
+
+  if (typeof value === "object") {
+    return (
+      <div className="space-y-3">
+        {Object.entries(value).map(([key, item]) => (
+          <div key={key}>
+            <p className="mb-1 text-sm font-semibold capitalize text-[#d5e5d9]">
+              {key.replace(/_/g, " ")}
+            </p>
+            <div className="text-sm leading-relaxed text-[#aab8ae]">
+              {renderExploreValue(item)}
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  return <span>{String(value)}</span>;
+}
+
 function DataSection({
   title,
   icon,
@@ -116,9 +150,19 @@ function DataSection({
           ))}
 
           {!data.items && !data.regional_foods && (
-            <pre className="overflow-x-auto whitespace-pre-wrap rounded-xl bg-[#1b2520] p-4 text-xs leading-relaxed text-[#aab8ae]">
-              {JSON.stringify(data, null, 2)}
-            </pre>
+            <div className="grid gap-4">
+              {Object.entries(data).map(([section, content]) => (
+                <section
+                  key={section}
+                  className="rounded-xl border border-white/10 bg-[#1b2520] p-4"
+                >
+                  <h3 className="mb-3 text-base font-semibold capitalize text-[#e4eee7]">
+                    {section.replace(/_/g, " ")}
+                  </h3>
+                  {renderExploreValue(content)}
+                </section>
+              ))}
+            </div>
           )}
 
           {data.notice && (

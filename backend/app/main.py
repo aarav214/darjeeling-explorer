@@ -1,5 +1,10 @@
 
 import os
+from pathlib import Path
+from dotenv import load_dotenv
+
+ROOT_DIR = Path(__file__).resolve().parents[2]
+load_dotenv(ROOT_DIR / '.env', override=False)
 from contextlib import asynccontextmanager
 
 import httpx
@@ -10,6 +15,7 @@ from app.agents.orchestrator import Orchestrator
 from app.execution.policies import ProviderLimits
 from app.providers.client import ProviderClient
 from app.providers.gemini import GeminiClient
+from app.providers.openai_compatible import OpenAICompatibleClient
 from app.schemas.models import ExploreRequest, ExploreResponse
 
 
@@ -32,7 +38,10 @@ async def lifespan(app: FastAPI):
         timeout=limits.request_timeout_seconds,
     )
 
-    app.state.orchestrator = Orchestrator(GeminiClient(gate, http))
+    app.state.orchestrator = Orchestrator([
+    GeminiClient(gate, http),
+    OpenAICompatibleClient("glm", gate, http),
+])
 
     yield
 

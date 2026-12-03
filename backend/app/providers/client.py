@@ -34,9 +34,10 @@ class ProviderClient:
         self.retries = retries
         self.timeout = timeout
 
-    async def call(self, operation: Callable[[], Awaitable[Any]]) -> Any:
+    async def call(self, operation: Callable[[], Awaitable[Any]], retries: int | None = None) -> Any:
         last_error: Exception | None = None
-        for attempt in range(self.retries + 1):
+        retry_count = self.retries if retries is None else max(0, retries)
+        for attempt in range(retry_count + 1):
             await self.limiter.acquire()
             async with self.limiter.semaphore:
                 try:
@@ -44,12 +45,12 @@ class ProviderClient:
                 except httpx.HTTPStatusError as exc:
                     last_error = exc
                     status = exc.response.status_code
-                    if status not in (429, 500, 502, 503, 504) or attempt >= self.retries:
+                    if status not in (429, 500, 502, 503, 504) or attempt >= retry_count:
                         raise
                     delay = _retry_after(exc.response, attempt)
                 except (httpx.TimeoutException, asyncio.TimeoutError) as exc:
                     last_error = exc
-                    if attempt >= self.retries:
+                    if attempt >= retry_count:
                         raise
                     delay = min(20.0, (2 ** attempt) + random.uniform(0.1, 0.8))
             await asyncio.sleep(delay)
