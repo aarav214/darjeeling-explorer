@@ -52,10 +52,25 @@ function App() {
       place.category,
     ),
   );
+
+  const moodCategories: Record<string, string[]> = {
+    hidden_gems: ["nature", "attraction"],
+    food_cafes: ["food"],
+    mountain_views: ["viewpoint"],
+    culture_streets: ["heritage", "culture", "shopping"],
+  };
+
+  const moodPlaces =
+    selectedMood === "general"
+      ? filteredPlaces
+      : places.filter((place) =>
+          (moodCategories[selectedMood] || []).includes(place.category),
+        );
+
   const visiblePlaces =
     selectedCategory === "all"
-      ? filteredPlaces
-      : filteredPlaces.filter((place) => place.category === selectedCategory);
+      ? moodPlaces
+      : moodPlaces.filter((place) => place.category === selectedCategory);
 
   const handleSearch = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -234,6 +249,8 @@ function App() {
                           setSelectedCategory("all");
                           setSearch("");
                           setSearchResults([]);
+                          setSearchError("");
+                          setHasSearched(false);
                           setTab("Explore");
                         }}
                         className={`group relative overflow-hidden rounded-2xl border border-white/[.07] bg-gradient-to-br ${item.tone} p-4 text-left transition duration-300 hover:-translate-y-1 hover:border-[#c6e5a9]/30`}
@@ -495,6 +512,7 @@ function App() {
                     { id: "viewpoint", label: "Viewpoints" },
                     { id: "heritage", label: "Heritage" },
                     { id: "culture", label: "Culture" },
+                    { id: "food", label: "Food & cafés" },
                     { id: "attraction", label: "Attractions" },
                   ].map((category) => {
                     const active = selectedCategory === category.id;
